@@ -161,6 +161,14 @@ abstract class PagerViewer(
             refreshAdapter()
         }
 
+        // KMK -->
+        config.verticalOffsetChangedListener = { offset ->
+            pager.children
+                .filterIsInstance<PagerPageHolder>()
+                .forEach { it.setVerticalOffset(offset) }
+        }
+        // KMK <--
+
         config.navigationModeChangedListener = {
             val showOnStart = config.navigationOverlayOnStart || config.forceNavigationOverlay
             activity.binding.navigationOverlay.setNavigation(config.navigator, showOnStart)

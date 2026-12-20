@@ -37,8 +37,8 @@ import com.github.chrisbanes.photoview.PhotoView
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.data.coil.cropBorders
 import eu.kanade.tachiyomi.data.coil.customDecoder
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.LandscapeZoomScaleType
-import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.PagerVerticalAlignment
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonSubsamplingImageView
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
@@ -203,6 +203,11 @@ open class ReaderPageImageView @JvmOverloads constructor(
     }
 
     // KMK -->
+    fun setVerticalOffset(offset: Int) {
+        config = config?.copy(verticalOffset = offset)
+        updateVerticalAlignment()
+    }
+
     /**
      * Shifts the page view vertically to consolidate existing letterbox space at the top or bottom.
      * Clamps the shift strictly within the unused vertical space so zoomed/tall pages never clip.
@@ -210,8 +215,11 @@ open class ReaderPageImageView @JvmOverloads constructor(
     private fun updateVerticalAlignment() {
         if (isWebtoon) return
         val view = pageView ?: return
-        val alignment = config?.verticalAlignment ?: PagerVerticalAlignment.CENTER
-        if (alignment == PagerVerticalAlignment.CENTER) {
+        val offset = (config?.verticalOffset ?: ReaderPreferences.PAGED_VERTICAL_OFFSET_DEFAULT).coerceIn(
+            ReaderPreferences.PAGED_VERTICAL_OFFSET_MIN,
+            ReaderPreferences.PAGED_VERTICAL_OFFSET_MAX,
+        )
+        if (offset == ReaderPreferences.PAGED_VERTICAL_OFFSET_DEFAULT) {
             view.translationY = 0f
             return
         }
@@ -249,11 +257,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
 
         val maxShift = (availableHeight - renderedHeight).coerceAtLeast(0f) / 2f
-        view.translationY = when (alignment) {
-            PagerVerticalAlignment.TOP -> -maxShift
-            PagerVerticalAlignment.CENTER -> 0f
-            PagerVerticalAlignment.BOTTOM -> maxShift
-        }
+        val normalizedOffset = offset / ReaderPreferences.PAGED_VERTICAL_OFFSET_MAX.toFloat()
+        view.translationY = -maxShift * normalizedOffset
     }
     // KMK <--
 
@@ -552,7 +557,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val disableZoomIn: Boolean = false,
         val doubleTapZoom: Boolean = true,
         val landscapeZoomScaleType: LandscapeZoomScaleType = LandscapeZoomScaleType.FIT,
-        val verticalAlignment: PagerVerticalAlignment = PagerVerticalAlignment.CENTER,
+        val verticalOffset: Int = ReaderPreferences.PAGED_VERTICAL_OFFSET_DEFAULT,
         // KMK <--
     )
 

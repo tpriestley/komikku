@@ -24,6 +24,7 @@ import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.text.NumberFormat
+import kotlin.math.abs
 
 @Composable
 internal fun ReadingModePage(screenModel: ReaderSettingsScreenModel) {
@@ -104,16 +105,24 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
     }
 
     // KMK -->
-    val verticalAlignment by screenModel.preferences.pagedVerticalAlignment.collectAsState()
-    SettingsChipRow(KMR.strings.pref_paged_vertical_alignment) {
-        ReaderPreferences.PagerVerticalAlignment.entries.forEach { alignment ->
-            FilterChip(
-                selected = verticalAlignment == alignment,
-                onClick = { screenModel.preferences.pagedVerticalAlignment.set(alignment) },
-                label = { Text(stringResource(alignment.titleRes)) },
-            )
-        }
-    }
+    val numberFormat = remember { NumberFormat.getPercentInstance() }
+    val verticalOffset by screenModel.preferences.pagedVerticalOffset.collectAsState()
+    val clampedVerticalOffset = verticalOffset.coerceIn(
+        ReaderPreferences.PAGED_VERTICAL_OFFSET_MIN,
+        ReaderPreferences.PAGED_VERTICAL_OFFSET_MAX,
+    )
+    SliderItem(
+        value = clampedVerticalOffset,
+        valueRange = ReaderPreferences.let {
+            it.PAGED_VERTICAL_OFFSET_MIN..it.PAGED_VERTICAL_OFFSET_MAX
+        },
+        label = stringResource(KMR.strings.pref_paged_vertical_alignment),
+        valueString = formatPagedVerticalOffset(clampedVerticalOffset, numberFormat),
+        onChange = {
+            screenModel.preferences.pagedVerticalOffset.set(it)
+        },
+        pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    )
     // KMK <--
 
     // SY -->
@@ -375,3 +384,24 @@ private fun TapZonesItems(
         }
     }
 }
+
+// KMK -->
+@Composable
+internal fun formatPagedVerticalOffset(
+    offset: Int,
+    numberFormat: NumberFormat,
+): String {
+    val clampedOffset = offset.coerceIn(
+        ReaderPreferences.PAGED_VERTICAL_OFFSET_MIN,
+        ReaderPreferences.PAGED_VERTICAL_OFFSET_MAX,
+    )
+    val percent = numberFormat.format(
+        abs(clampedOffset) / ReaderPreferences.PAGED_VERTICAL_OFFSET_MAX.toFloat(),
+    )
+    return when {
+        clampedOffset > 0 -> stringResource(KMR.strings.vertical_alignment_top, percent)
+        clampedOffset < 0 -> stringResource(KMR.strings.vertical_alignment_bottom, percent)
+        else -> stringResource(KMR.strings.vertical_alignment_center)
+    }
+}
+// KMK <--

@@ -4,7 +4,6 @@ import android.graphics.Color
 import androidx.annotation.ColorInt
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.LandscapeZoomScaleType
-import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.PagerVerticalAlignment
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
@@ -36,6 +35,10 @@ class PagerConfig(
 
     var reloadChapterListener: ((Boolean) -> Unit)? = null
 
+    // KMK -->
+    var verticalOffsetChangedListener: ((Int) -> Unit)? = null
+    // KMK <--
+
     var imageScaleType = 1
         private set
 
@@ -61,7 +64,7 @@ class PagerConfig(
     var landscapeZoomScaleType = LandscapeZoomScaleType.FIT
         private set
 
-    var verticalAlignment = PagerVerticalAlignment.CENTER
+    var verticalOffset = ReaderPreferences.PAGED_VERTICAL_OFFSET_DEFAULT
         private set
     // KMK <--
 
@@ -197,10 +200,10 @@ class PagerConfig(
                 { imagePropertyChangedListener?.invoke() },
             )
 
-        readerPreferences.pagedVerticalAlignment
+        readerPreferences.pagedVerticalOffset
             .register(
-                { verticalAlignment = it },
-                { imagePropertyChangedListener?.invoke() },
+                { verticalOffset = it },
+                { verticalOffsetChangedListener?.invoke(it) },
             )
         // KMK <--
 

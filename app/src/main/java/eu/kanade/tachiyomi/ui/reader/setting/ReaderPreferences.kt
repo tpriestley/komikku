@@ -75,9 +75,9 @@ class ReaderPreferences(
     val zoomStart: Preference<Int> = preferenceStore.getInt("pref_zoom_start_key", 1)
 
     // KMK -->
-    val pagedVerticalAlignment: Preference<PagerVerticalAlignment> = preferenceStore.getEnum(
-        "pref_paged_vertical_alignment",
-        PagerVerticalAlignment.CENTER,
+    val pagedVerticalOffset: Preference<Int> = preferenceStore.getInt(
+        "pref_paged_vertical_offset",
+        PAGED_VERTICAL_OFFSET_DEFAULT,
     )
     // KMK <--
 
@@ -284,14 +284,6 @@ class ReaderPreferences(
         DOUBLE(KMR.strings.scale_type_double),
     }
 
-    enum class PagerVerticalAlignment(
-        val titleRes: StringResource,
-    ) {
-        TOP(KMR.strings.vertical_alignment_top),
-        CENTER(KMR.strings.vertical_alignment_center),
-        BOTTOM(KMR.strings.vertical_alignment_bottom),
-    }
-
     enum class WebtoonScaleType(
         val titleRes: StringResource,
         val ratio: Float,
@@ -313,6 +305,12 @@ class ReaderPreferences(
     companion object {
         const val WEBTOON_PADDING_MIN = 0
         const val WEBTOON_PADDING_MAX = 25
+
+        // KMK -->
+        const val PAGED_VERTICAL_OFFSET_MIN = -10
+        const val PAGED_VERTICAL_OFFSET_DEFAULT = 0
+        const val PAGED_VERTICAL_OFFSET_MAX = 10
+        // KMK <--
 
         const val MILLI_CONVERSION = 100
 

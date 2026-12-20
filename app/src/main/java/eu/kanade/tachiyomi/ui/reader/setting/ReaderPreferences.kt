@@ -74,6 +74,13 @@ class ReaderPreferences(
 
     val zoomStart: Preference<Int> = preferenceStore.getInt("pref_zoom_start_key", 1)
 
+    // KMK -->
+    val pagedVerticalAlignment: Preference<PagerVerticalAlignment> = preferenceStore.getEnum(
+        "pref_paged_vertical_alignment",
+        PagerVerticalAlignment.CENTER,
+    )
+    // KMK <--
+
     val readerTheme: Preference<Int> = preferenceStore.getInt("pref_reader_theme_key", 1)
 
     val alwaysShowChapterTransition: Preference<Boolean> = preferenceStore.getBoolean(
@@ -275,6 +282,14 @@ class ReaderPreferences(
     ) {
         FIT(MR.strings.scale_type_fit_screen),
         DOUBLE(KMR.strings.scale_type_double),
+    }
+
+    enum class PagerVerticalAlignment(
+        val titleRes: StringResource,
+    ) {
+        TOP(KMR.strings.vertical_alignment_top),
+        CENTER(KMR.strings.vertical_alignment_center),
+        BOTTOM(KMR.strings.vertical_alignment_bottom),
     }
 
     enum class WebtoonScaleType(

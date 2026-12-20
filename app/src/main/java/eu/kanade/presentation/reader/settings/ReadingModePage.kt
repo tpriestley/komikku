@@ -103,6 +103,19 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
         }
     }
 
+    // KMK -->
+    val verticalAlignment by screenModel.preferences.pagedVerticalAlignment.collectAsState()
+    SettingsChipRow(KMR.strings.pref_paged_vertical_alignment) {
+        ReaderPreferences.PagerVerticalAlignment.entries.forEach { alignment ->
+            FilterChip(
+                selected = verticalAlignment == alignment,
+                onClick = { screenModel.preferences.pagedVerticalAlignment.set(alignment) },
+                label = { Text(stringResource(alignment.titleRes)) },
+            )
+        }
+    }
+    // KMK <--
+
     // SY -->
     val pageLayout by screenModel.preferences.pageLayout.collectAsState()
     SettingsChipRow(SYMR.strings.page_layout) {

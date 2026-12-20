@@ -38,6 +38,7 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.data.coil.cropBorders
 import eu.kanade.tachiyomi.data.coil.customDecoder
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.LandscapeZoomScaleType
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.PagerVerticalAlignment
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonSubsamplingImageView
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
@@ -93,8 +94,20 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     @CallSuper
     open fun onScaleChanged(newScale: Float) {
+        // KMK -->
+        updateVerticalAlignment()
+        // KMK <--
         onScaleChanged?.invoke(newScale)
     }
+
+    // KMK -->
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (changed) {
+            updateVerticalAlignment()
+        }
+    }
+    // KMK <--
 
     @CallSuper
     open fun onViewClicked() {
@@ -112,6 +125,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
                         override fun onReady() {
                             setupZoom(config)
                             landscapeZoom(forward)
+                            // KMK -->
+                            updateVerticalAlignment()
+                            // KMK <--
                             this@ReaderPageImageView.onImageLoaded()
                         }
 
@@ -180,8 +196,66 @@ open class ReaderPageImageView @JvmOverloads constructor(
             is SubsamplingScaleImageView -> it.recycle()
             is AppCompatImageView -> it.dispose()
         }
+        // KMK -->
+        it.translationY = 0f
+        // KMK <--
         it.isVisible = false
     }
+
+    // KMK -->
+    /**
+     * Shifts the page view vertically to consolidate existing letterbox space at the top or bottom.
+     * Clamps the shift strictly within the unused vertical space so zoomed/tall pages never clip.
+     */
+    private fun updateVerticalAlignment() {
+        if (isWebtoon) return
+        val view = pageView ?: return
+        val alignment = config?.verticalAlignment ?: PagerVerticalAlignment.CENTER
+        if (alignment == PagerVerticalAlignment.CENTER) {
+            view.translationY = 0f
+            return
+        }
+
+        val availableWidth = (view.width - view.paddingLeft - view.paddingRight).toFloat()
+        val availableHeight = (view.height - view.paddingTop - view.paddingBottom).toFloat()
+        if (availableWidth <= 0f || availableHeight <= 0f) {
+            view.translationY = 0f
+            return
+        }
+
+        val renderedHeight = when (view) {
+            is SubsamplingScaleImageView -> {
+                if (!view.isReady || view.sHeight <= 0) {
+                    view.translationY = 0f
+                    return
+                }
+                view.sHeight * view.scale
+            }
+            is PhotoView -> {
+                val drawable = view.drawable
+                val intrinsicWidth = drawable?.intrinsicWidth?.toFloat() ?: 0f
+                val intrinsicHeight = drawable?.intrinsicHeight?.toFloat() ?: 0f
+                if (intrinsicWidth <= 0f || intrinsicHeight <= 0f) {
+                    view.translationY = 0f
+                    return
+                }
+                val fitScale = minOf(availableWidth / intrinsicWidth, availableHeight / intrinsicHeight)
+                intrinsicHeight * fitScale * view.scale
+            }
+            else -> {
+                view.translationY = 0f
+                return
+            }
+        }
+
+        val maxShift = (availableHeight - renderedHeight).coerceAtLeast(0f) / 2f
+        view.translationY = when (alignment) {
+            PagerVerticalAlignment.TOP -> -maxShift
+            PagerVerticalAlignment.CENTER -> 0f
+            PagerVerticalAlignment.BOTTOM -> maxShift
+        }
+    }
+    // KMK <--
 
     /**
      * Check if the image can be panned to the left
@@ -330,6 +404,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
                 override fun onReady() {
                     setupZoom(config)
                     if (isVisibleOnScreen()) landscapeZoom(true)
+                    // KMK -->
+                    updateVerticalAlignment()
+                    // KMK <--
                     this@ReaderPageImageView.onImageLoaded()
                 }
 
@@ -439,6 +516,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
                     setImageDrawable(drawable)
                     (drawable as? Animatable)?.start()
                     isVisible = true
+                    // KMK -->
+                    updateVerticalAlignment()
+                    // KMK <--
                     this@ReaderPageImageView.onImageLoaded()
                 },
             )
@@ -472,6 +552,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val disableZoomIn: Boolean = false,
         val doubleTapZoom: Boolean = true,
         val landscapeZoomScaleType: LandscapeZoomScaleType = LandscapeZoomScaleType.FIT,
+        val verticalAlignment: PagerVerticalAlignment = PagerVerticalAlignment.CENTER,
         // KMK <--
     )
 

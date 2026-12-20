@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.reader.settings.formatPagedVerticalOffset
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -251,8 +252,15 @@ object SettingsReaderScreen : SearchableSettings {
         val rotateToFit by rotateToFitPref.collectAsState()
 
         // KMK -->
+        val numberFormat = remember { NumberFormat.getPercentInstance() }
+        val pagedVerticalOffsetPref = readerPreferences.pagedVerticalOffset
         val pagedDisableZoomInPref = readerPreferences.pagedDisableZoomIn
         val landscapeZoomPref = readerPreferences.landscapeZoom
+        val pagedVerticalOffset by pagedVerticalOffsetPref.collectAsState()
+        val clampedVerticalOffset = pagedVerticalOffset.coerceIn(
+            ReaderPreferences.PAGED_VERTICAL_OFFSET_MIN,
+            ReaderPreferences.PAGED_VERTICAL_OFFSET_MAX,
+        )
         val pagedDisableZoomIn by pagedDisableZoomInPref.collectAsState()
         val landscapeZoom by landscapeZoomPref.collectAsState()
         // KMK <--
@@ -297,6 +305,17 @@ object SettingsReaderScreen : SearchableSettings {
                         .toImmutableMap(),
                     title = stringResource(MR.strings.pref_zoom_start),
                 ),
+                // KMK -->
+                Preference.PreferenceItem.SliderPreference(
+                    value = clampedVerticalOffset,
+                    valueRange = ReaderPreferences.let {
+                        it.PAGED_VERTICAL_OFFSET_MIN..it.PAGED_VERTICAL_OFFSET_MAX
+                    },
+                    title = stringResource(KMR.strings.pref_paged_vertical_alignment),
+                    valueString = formatPagedVerticalOffset(clampedVerticalOffset, numberFormat),
+                    onValueChanged = { pagedVerticalOffsetPref.set(it) },
+                ),
+                // KMK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.cropBorders,
                     title = stringResource(MR.strings.pref_crop_borders),

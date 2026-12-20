@@ -74,6 +74,13 @@ class ReaderPreferences(
 
     val zoomStart: Preference<Int> = preferenceStore.getInt("pref_zoom_start_key", 1)
 
+    // KMK -->
+    val pagedVerticalOffset: Preference<Int> = preferenceStore.getInt(
+        "pref_paged_vertical_offset",
+        PAGED_VERTICAL_OFFSET_DEFAULT,
+    )
+    // KMK <--
+
     val readerTheme: Preference<Int> = preferenceStore.getInt("pref_reader_theme_key", 1)
 
     val alwaysShowChapterTransition: Preference<Boolean> = preferenceStore.getBoolean(
@@ -298,6 +305,12 @@ class ReaderPreferences(
     companion object {
         const val WEBTOON_PADDING_MIN = 0
         const val WEBTOON_PADDING_MAX = 25
+
+        // KMK -->
+        const val PAGED_VERTICAL_OFFSET_MIN = -10
+        const val PAGED_VERTICAL_OFFSET_DEFAULT = 0
+        const val PAGED_VERTICAL_OFFSET_MAX = 10
+        // KMK <--
 
         const val MILLI_CONVERSION = 100
 

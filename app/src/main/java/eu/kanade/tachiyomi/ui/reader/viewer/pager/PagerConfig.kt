@@ -35,6 +35,10 @@ class PagerConfig(
 
     var reloadChapterListener: ((Boolean) -> Unit)? = null
 
+    // KMK -->
+    var verticalOffsetChangedListener: ((Int) -> Unit)? = null
+    // KMK <--
+
     var imageScaleType = 1
         private set
 
@@ -58,6 +62,9 @@ class PagerConfig(
         private set
 
     var landscapeZoomScaleType = LandscapeZoomScaleType.FIT
+        private set
+
+    var verticalOffset = ReaderPreferences.PAGED_VERTICAL_OFFSET_DEFAULT
         private set
     // KMK <--
 
@@ -191,6 +198,12 @@ class PagerConfig(
             .register(
                 { landscapeZoomScaleType = it },
                 { imagePropertyChangedListener?.invoke() },
+            )
+
+        readerPreferences.pagedVerticalOffset
+            .register(
+                { verticalOffset = it },
+                { verticalOffsetChangedListener?.invoke(it) },
             )
         // KMK <--
 
